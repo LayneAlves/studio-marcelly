@@ -1,5 +1,5 @@
 const sharedHeader = document.getElementById('siteHeader');
-const sharedNavToggle = document.getElementById('navToggle');
+const sharedNavToggles = document.querySelectorAll('#navToggle, #headerNavToggle');
 const sharedNavMenu = document.getElementById('navMenu');
 const sharedNavClose = document.getElementById('navMenuClose');
 const sharedNavBackdrop = document.getElementById('navMenuBackdrop');
@@ -9,23 +9,8 @@ const sharedMobileAccountLink = document.getElementById('mobileMenuAccountLink')
 const sharedMobileAccountLabel = document.getElementById('mobileMenuAccountLabel');
 const sharedMobileAccountName = document.getElementById('mobileMenuAccountName');
 
-function sharedAccountSession() {
-    try {
-        return JSON.parse(localStorage.getItem('smf-account') || 'null');
-    } catch {
-        localStorage.removeItem('smf-account');
-        return null;
-    }
-}
-
-function hasSharedAccountSession() {
-    const account = sharedAccountSession();
-    return Boolean(account?.token && account?.client?.id);
-}
-
 function updateSharedAccountLink() {
-    const account = sharedAccountSession();
-    const name = account?.client?.name;
+    const name = sharedHeader?.dataset.accountName;
     const icon = sharedAccountLink?.querySelector('i');
 
     if (sharedAccountLink) {
@@ -46,17 +31,22 @@ function updateSharedAccountLink() {
 }
 
 function setSharedNavState(isOpen) {
-    if (!sharedNavToggle || !sharedNavMenu) return;
-    sharedNavToggle.classList.toggle('open', isOpen);
+    if (!sharedNavMenu) return;
+    sharedNavToggles.forEach((toggle) => {
+        toggle.classList.toggle('open', isOpen);
+        toggle.setAttribute('aria-expanded', String(isOpen));
+        toggle.setAttribute('aria-label', isOpen ? 'Fechar menu' : 'Abrir menu');
+    });
     sharedNavMenu.classList.toggle('open', isOpen);
     sharedNavBackdrop?.classList.toggle('is-visible', isOpen);
     document.body.classList.toggle('mobile-menu-open', isOpen);
-    sharedNavToggle.setAttribute('aria-expanded', String(isOpen));
-    sharedNavToggle.setAttribute('aria-label', isOpen ? 'Fechar menu' : 'Abrir menu');
 }
 
-if (sharedNavToggle && sharedNavMenu) {
-    sharedNavToggle.addEventListener('click', () => setSharedNavState(!sharedNavMenu.classList.contains('open')));
+if (sharedNavMenu) {
+    sharedNavToggles.forEach((toggle) => {
+        toggle.addEventListener('click', () => setSharedNavState(!sharedNavMenu.classList.contains('open')));
+    });
+    window.matchMedia('(max-width: 1100px)').addEventListener('change', () => setSharedNavState(false));
     sharedNavClose?.addEventListener('click', () => setSharedNavState(false));
     sharedNavBackdrop?.addEventListener('click', () => setSharedNavState(false));
     sharedNavMenu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setSharedNavState(false)));
@@ -72,7 +62,7 @@ if (sharedHeader) {
 }
 
 function handleSharedAccountClick(event) {
-        if (hasSharedAccountSession()) return;
+        if (sharedHeader?.dataset.accountName) return;
 
         event.preventDefault();
         setSharedNavState(false);

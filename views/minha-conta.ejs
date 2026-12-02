@@ -15,7 +15,7 @@
         </section> -->
             <section class="account-panel" id="accountPanel" hidden>
                 <aside class="account-menu">
-                    <h1 id="accountGreeting">Olá</h1>
+                    <h1 id="accountGreeting">Olá, <%= user.name %></h1>
                     <button class="is-active" data-section="personal"><i class="fa-solid fa-user-pen" aria-hidden="true"></i> Informações pessoais</button>
                     <button data-section="upcoming"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Próximos agendamentos</button>
                     <button data-section="history"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Histórico</button>
@@ -30,7 +30,7 @@
             <div id="accountDialogContent"></div>
         </dialog>
         <script src="/js/phone-mask.js"></script>
-        <script src="/js/minha-conta.js"></script>
+        <script src="/js/minha-conta.js?v=cookie-session" defer></script>
 
         <%- include('../includes/footer') %>
 </body>

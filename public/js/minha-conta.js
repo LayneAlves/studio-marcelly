@@ -1,7 +1,4 @@
 const API = '/api/account';
-let account = JSON.parse(localStorage.getItem('smf-account') || 'null');
-
-const auth = document.getElementById('accountAuth');
 const panel = document.getElementById('accountPanel');
 const content = document.getElementById('accountContent');
 const dialog = document.getElementById('accountDialog');
@@ -27,25 +24,14 @@ function today() {
 
 async function request(path = '', options = {}) {
     const response = await fetch(`${API}${path}`, {
-        headers: { 'Content-Type': 'application/json', ...(account?.token ? { Authorization: `Bearer ${account.token}` } : {}) },
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
         ...options
     });
     const data = await response.json().catch(() => ({}));
+    if (response.status === 401) window.location.replace('/index.html?auth=account');
     if (!response.ok) throw new Error(data.error || 'Não foi possível concluir esta ação.');
     return data;
-}
-
-function saveAccount(data) {
-    account = data;
-    localStorage.setItem('smf-account', JSON.stringify(data));
-}
-
-async function enter(data) {
-    saveAccount(data);
-    if (auth) auth.hidden = true;
-    panel.hidden = false;
-    document.getElementById('accountGreeting').textContent = `Olá, ${data.client.name}`;
-    await showSection('personal');
 }
 
 function emptyState(message) {
@@ -54,18 +40,18 @@ function emptyState(message) {
 
 async function showSection(section) {
     if (section === 'logout') {
-        await request('/logout', { method: 'POST' }).catch(() => { });
-        localStorage.removeItem('smf-account');
-        account = null;
-        panel.hidden = true;
-        if (auth) auth.hidden = false;
-        else window.location.href = '/index.html#agendamento';
+        try {
+            await request('/logout', { method: 'POST' });
+            window.location.href = '/index.html#agendamento';
+        } catch (error) {
+            emptyState(escapeHtml(error.message));
+        }
         return;
     }
 
     document.querySelectorAll('[data-section]').forEach((button) => button.classList.toggle('is-active', button.dataset.section === section));
     try {
-        if (section === 'personal') return renderPersonal();
+        if (section === 'personal') return await renderPersonal();
         const scope = section === 'upcoming' ? 'upcoming' : section === 'history' ? 'history' : 'manage';
         const appointments = await request(`/appointments?scope=${scope}`);
         if (!appointments.length) {
@@ -114,7 +100,8 @@ async function renderPersonal() {
         const result = document.getElementById('personalFeedback');
         try {
             const updated = await request('/me', { method: 'PUT', body: JSON.stringify({ name: document.getElementById('meName').value, phone: document.getElementById('mePhone').value, email: document.getElementById('meEmail').value }) });
-            saveAccount({ ...account, client: updated });
+            sharedHeader.dataset.accountName = updated.name;
+            updateSharedAccountLink();
             document.getElementById('accountGreeting').textContent = `Olá, ${updated.name}`;
             result.textContent = 'Dados salvos com sucesso.';
         } catch (error) { result.textContent = error.message; }
@@ -162,12 +149,5 @@ function openReschedule(id, appointment) {
 document.querySelectorAll('[data-section]').forEach((button) => button.addEventListener('click', () => showSection(button.dataset.section)));
 document.getElementById('accountDialogClose').addEventListener('click', () => dialog.close());
 
-if (account) {
-    request('/me').then((client) => enter({ ...account, client })).catch(() => {
-        localStorage.removeItem('smf-account');
-        account = null;
-        window.location.replace('/index.html?auth=account');
-    });
-} else {
-    window.location.replace('/index.html?auth=account');
-}
+panel.hidden = false;
+showSection('personal');

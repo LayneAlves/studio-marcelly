@@ -56,7 +56,6 @@ const calDaysEl = document.getElementById('calDays');
 const calMonthLabel = document.getElementById('calMonthLabel');
 const slotsGrid = document.getElementById('slotsGrid');
 const slotsLabel = document.getElementById('slotsLabel');
-const bookingSummary = document.getElementById('bookingSummary');
 const bookingForm = document.getElementById('bookingForm');
 const formMsg = document.getElementById('formMsg');
 const serviceSelect = document.getElementById('servico');
@@ -169,17 +168,12 @@ async function appointmentRequest(path = '', options = {}) {
 }
 
 async function accountRequest(path = '', options = {}) {
-    const session = JSON.parse(localStorage.getItem('smf-account') || 'null');
     const response = await fetch(`${ACCOUNT_API_URL}${path}`, {
-        headers: { 'Content-Type': 'application/json', ...(session?.token ? { Authorization: `Bearer ${session.token}` } : {}) },
+        headers: { 'Content-Type': 'application/json' },
         ...options,
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-        if (response.status === 401) {
-            localStorage.removeItem('smf-account');
-            if (typeof updateSharedAccountLink === 'function') updateSharedAccountLink();
-        }
         const error = new Error(data.error || 'Não foi possível concluir esta ação.');
         error.status = response.status;
         error.fields = data.fields || {};
@@ -312,7 +306,6 @@ function renderCalendar() {
     if (selectedDate && !scheduleDay(selectedDate).is_active) {
         selectedDate = null;
         selectedTime = null;
-        updateSummary();
     }
 
     for (let day = 1; day <= daysInMonth; day++) {
@@ -343,7 +336,6 @@ function selectDate(date, element) {
     selectedDate = date;
     selectedTime = null;
     renderSlots();
-    updateSummary();
 }
 
 async function renderSlots() {
@@ -382,7 +374,6 @@ async function renderSlots() {
                 document.querySelectorAll('.slot-btn.selected').forEach((slot) => slot.classList.remove('selected'));
                 button.classList.add('selected');
                 selectedTime = time;
-                updateSummary();
             });
             slotsGrid.appendChild(button);
         });
@@ -392,21 +383,7 @@ async function renderSlots() {
     }
 }
 
-function updateSummary() {
-    if (!selectedService) {
-        bookingSummary.textContent = 'Selecione um serviço para iniciar o agendamento.';
-    } else if (selectedDate && selectedTime) {
-        const date = selectedDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
-        bookingSummary.textContent = `${selectedService.name}: ${date} às ${selectedTime}`;
-    } else if (selectedDate) {
-        const date = selectedDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
-        bookingSummary.textContent = `${selectedService.name}: ${date} — escolha um horário`;
-    } else {
-        bookingSummary.textContent = `${selectedService.name}: escolha uma data.`;
-    }
-}
-
-if (bookingForm && calDaysEl && calMonthLabel && slotsGrid && slotsLabel && bookingSummary && serviceSelect) {
+if (bookingForm && calDaysEl && calMonthLabel && slotsGrid && slotsLabel && serviceSelect) {
     document.getElementById('prevMonth').addEventListener('click', () => {
         calDate.setMonth(calDate.getMonth() - 1);
         renderCalendar();
@@ -422,7 +399,6 @@ if (bookingForm && calDaysEl && calMonthLabel && slotsGrid && slotsLabel && book
         syncBookingServiceDropdown();
         renderCalendar();
         renderSlots();
-        updateSummary();
     });
 
     bookingForm.addEventListener('legacy-submit', async (event) => {
@@ -454,7 +430,6 @@ if (bookingForm && calDaysEl && calMonthLabel && slotsGrid && slotsLabel && book
             document.getElementById('obs').value = '';
             selectedTime = null;
             renderSlots();
-            updateSummary();
         } catch (error) {
             formMsg.textContent = error.message;
         } finally {
@@ -468,15 +443,6 @@ if (bookingForm && calDaysEl && calMonthLabel && slotsGrid && slotsLabel && book
     loadPublicBusinessHours();
 }
 
-function currentSession() {
-    return JSON.parse(localStorage.getItem('smf-account') || 'null');
-}
-
-function storeSession(session) {
-    localStorage.setItem('smf-account', JSON.stringify(session));
-    if (typeof updateSharedAccountLink === 'function') updateSharedAccountLink();
-}
-
 async function finishBooking() {
     const submitButton = bookingForm.querySelector('[type="submit"]');
     const notes = document.getElementById('obs').value.trim();
@@ -487,17 +453,17 @@ async function finishBooking() {
             method: 'POST',
             body: JSON.stringify({ notes, service_id: selectedService.id, date: dateKey(selectedDate), start_time: selectedTime }),
         });
-        const session = currentSession();
         const bookingDate = selectedDate.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
         const deposit = appointment.deposit === null ? '' : `\nValor do sinal: ${formatCurrency(appointment.deposit)}.`;
-        const message = `Olá ${session.client.name}, tudo bem?\n\nSeu agendamento para ${appointment.service_name} foi registrado para ${bookingDate}, às ${appointment.start_time}.\nValor do serviço: ${formatCurrency(appointment.price)}.${deposit}\n\nVamos confirmar os próximos passos por aqui.`;
+        const message = `Olá ${sharedHeader.dataset.accountName}, tudo bem?\n\nSeu agendamento para ${appointment.service_name} foi registrado para ${bookingDate}, às ${appointment.start_time}.\nValor do serviço: ${formatCurrency(appointment.price)}.${deposit}\n\nVamos confirmar os próximos passos por aqui.`;
         formMsg.textContent = 'Agendamento realizado com sucesso!';
         document.getElementById('obs').value = '';
         selectedTime = null;
         renderSlots();
-        updateSummary();
     } catch (error) {
         if (error.status === 401) {
+            sharedHeader.dataset.accountName = '';
+            updateSharedAccountLink();
             formMsg.textContent = 'Entre ou cadastre-se para finalizar o agendamento.';
             openAuthenticationDialog('booking');
         } else {
@@ -624,7 +590,9 @@ function openAuthenticationDialog(source = 'booking', resetToken = '') {
     document.getElementById('bookingRegisterName').value = snapshot?.name || '';
     document.getElementById('bookingRegisterPhone').value = snapshot ? formatBrazilianPhone(snapshot.phone) : '';
     document.getElementById('bookingLoginIdentifier').value = snapshot?.phone || '';
-    document.getElementById('bookingLoginPassword').value = '';
+    const loginPassword = document.getElementById('bookingLoginPassword');
+    loginPassword.value = '';
+    setLoginPasswordVisibility(false);
     document.getElementById('bookingRegisterPassword').value = '';
     document.getElementById('bookingRegisterPasswordConfirm').value = '';
     document.getElementById('bookingRegisterEmail').value = '';
@@ -664,7 +632,15 @@ function setAuthFeedback(text = '', state = '') {
 }
 
 async function finishAuthentication(response) {
-    storeSession(response);
+    const client = await accountRequest('/me', { cache: 'no-store' }).catch((error) => {
+        if (error.status !== 401) throw error;
+        return null;
+    });
+    if (client?.id !== response.client.id) {
+        throw new Error('O navegador não confirmou sua sessão. Verifique se os cookies deste site estão habilitados e tente novamente.');
+    }
+    sharedHeader.dataset.accountName = client.name;
+    updateSharedAccountLink();
     document.getElementById('bookingAuthDialog').close();
 
     if (authModalContext.source === 'account') {
@@ -683,7 +659,7 @@ if (bookingForm) {
         event.preventDefault();
         if (!selectedService || !selectedDate || !selectedTime) {
             formMsg.textContent = 'Selecione um serviço, uma data e um horário antes de continuar.';
-        } else if (currentSession()) {
+        } else if (sharedHeader.dataset.accountName) {
             finishBooking();
         } else {
             openAuthenticationDialog('booking');
@@ -694,7 +670,7 @@ if (bookingForm) {
 if (document.getElementById('bookingAuthDialog')) {
     document.querySelectorAll('[data-booking-auth-view]').forEach((button) => button.addEventListener('click', () => setBookingAuthView(button.dataset.bookingAuthView)));
     document.getElementById('bookingAuthClose').addEventListener('click', () => document.getElementById('bookingAuthDialog').close());
-    document.querySelector('[data-booking-auth-forgot]').addEventListener('click', () => {
+    document.querySelector('[data-booking-auth-forgot]')?.addEventListener('click', () => {
         const identifier = document.getElementById('bookingLoginIdentifier').value.trim();
         if (/^\S+@\S+\.\S+$/.test(identifier)) document.getElementById('bookingResetEmail').value = identifier;
         setBookingAuthView('reset-request');
@@ -727,8 +703,6 @@ if (document.getElementById('bookingAuthDialog')) {
             const hasFieldErrors = error.fields && Object.keys(error.fields).length > 0;
             if (hasFieldErrors) {
                 applyAuthFieldErrors(form, error.fields);
-            } else {
-                setAuthFieldState(document.getElementById('bookingLoginPassword'), 'error', error.message);
             }
             setAuthFeedback(error.message, 'error');
         } finally {
@@ -805,16 +779,8 @@ if (document.getElementById('bookingAuthDialog')) {
         }
     });
 
-    document.querySelectorAll('[data-password-toggle]').forEach((toggle) => {
-        toggle.addEventListener('click', () => {
-            const input = toggle.closest('.booking-auth-password')?.querySelector('input');
-            if (!input) return;
-            const willShow = input.type === 'password';
-            input.type = willShow ? 'text' : 'password';
-            toggle.classList.toggle('is-visible', willShow);
-            toggle.setAttribute('aria-pressed', String(willShow));
-            toggle.setAttribute('aria-label', willShow ? 'Ocultar senha' : 'Mostrar senha');
-        });
+    document.querySelector('[data-password-toggle]')?.addEventListener('click', () => {
+        setLoginPasswordVisibility(document.getElementById('bookingLoginPassword').type === 'password');
     });
 
     const authQuery = new URLSearchParams(window.location.search);
@@ -825,4 +791,13 @@ if (document.getElementById('bookingAuthDialog')) {
         window.history.replaceState({}, '', '/index.html');
         openAuthenticationDialog('account');
     }
+}
+
+function setLoginPasswordVisibility(isVisible) {
+    const input = document.getElementById('bookingLoginPassword');
+    const toggle = document.querySelector('[data-password-toggle]');
+    input.type = isVisible ? 'text' : 'password';
+    toggle?.classList.toggle('is-visible', isVisible);
+    toggle?.setAttribute('aria-pressed', String(isVisible));
+    toggle?.setAttribute('aria-label', isVisible ? 'Ocultar senha' : 'Mostrar senha');
 }

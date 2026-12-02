@@ -128,7 +128,7 @@ function sendHtml(response, status, html, headers = {}) {
 }
 async function renderView(response, name, user = null, status = 200) {
     const html = await ejs.renderFile(path.join(__dirname, 'views', `${name}.ejs`), { ...viewOptions[name], user });
-    sendHtml(response, status, html);
+    sendHtml(response, status, html, { 'Cache-Control': 'private, no-store' });
 }
 async function serveAsset(response, requestPath) {
     const extension = path.extname(requestPath).toLowerCase();
