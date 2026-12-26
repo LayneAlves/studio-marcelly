@@ -309,7 +309,8 @@ nav {
 
 .nav-menu a {
     color: var(--on-ink);
-    font-size: 0.9rem; /* Tamanho ideal e legível (~14.4px) */
+    font-size: 0.9rem;
+    /* Tamanho ideal e legível (~14.4px) */
     letter-spacing: 0.02em;
     white-space: nowrap;
     position: relative;
@@ -780,8 +781,15 @@ nav {
 
 .studio-benefit-cards--hero {
     align-self: center;
-    width: 480px;
+    width: 100%;
+    max-width: 480px;
+    min-width: 0;
+}
 
+.studio-benefit-cards--hero .included-card--compact {
+    min-width: 0;
+    height: auto;
+    min-height: 112px;
 }
 
 .included-card--compact {
@@ -2368,6 +2376,14 @@ footer span {
 
 /* Tablet horizontal e notebooks menores */
 @media (min-width: 769px) and (max-width: 1366px) {
+
+    #home .studio-benefit-cards--hero {
+        --hero-cards-right-margin: clamp(24px, 3vw, 56px);
+        width: calc(100% - var(--hero-cards-right-margin));
+        margin-right: var(--hero-cards-right-margin);
+        justify-self: end;
+    }
+
     #home.hero {
         height: auto;
         max-height: none;
@@ -2526,6 +2542,14 @@ footer span {
 
 /* Evita que o conteúdo retorne para a área visual da foto em desktops amplos. */
 @media (min-width: 1367px) {
+
+    #home .studio-benefit-cards--hero {
+        --hero-cards-right-margin: clamp(24px, 3vw, 56px);
+        width: calc(100% - var(--hero-cards-right-margin));
+        margin-right: var(--hero-cards-right-margin);
+        justify-self: end;
+    }
+
     .hero {
         justify-content: center;
     }
@@ -2686,7 +2710,7 @@ footer span {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         align-items: center;
-        width: min(calc(100% - 1rem), 560px);
+        width: min(calc(100% - 3rem), 360px);
         min-height: 76px;
         padding: .42rem .24rem;
         border: 1px solid rgba(242, 241, 239, .16);
@@ -2716,11 +2740,24 @@ footer span {
 
     .mobile-bottom-nav-item i {
         display: grid;
-        width: 26px;
-        height: 26px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
         place-items: center;
         color: var(--on-ink);
         font-size: .95rem;
+        transition: background var(--transicao), color var(--transicao), box-shadow var(--transicao);
+    }
+
+    body:not(.mobile-menu-open) .mobile-bottom-nav-item.is-active i,
+    .mobile-bottom-nav-menu[aria-expanded="true"] i {
+        color: var(--ink);
+        background: #e5ddd2;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, .18);
+    }
+
+    .mobile-bottom-nav-item.is-active {
+        color: var(--on-ink);
     }
 
     .mobile-bottom-nav-item span {
@@ -2735,24 +2772,6 @@ footer span {
         outline: none;
         color: var(--on-ink);
         background: rgba(242, 241, 239, .09);
-    }
-
-    .mobile-bottom-nav-item--primary {
-        color: var(--on-ink);
-    }
-
-    .mobile-bottom-nav-item--primary i {
-        width: 34px;
-        height: 34px;
-        border-radius: 50%;
-        color: var(--ink);
-        background: #e5ddd2;
-        box-shadow: 0 4px 10px rgba(0, 0, 0, .18);
-    }
-
-    .mobile-bottom-nav-item--primary:hover,
-    .mobile-bottom-nav-item--primary:focus-visible {
-        background: transparent;
     }
 
     .mobile-bottom-nav-menu {
@@ -2806,4 +2825,20 @@ footer span {
 
 .standard-select-label>.standard-select-dropdown {
     margin-top: .45rem;
+}
+
+footer .footer-developer {
+    margin-top: .6rem;
+}
+
+footer .footer-developer a {
+    color: var(--on-ink);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+    text-decoration: none;
+}
+
+footer .footer-developer a:hover,
+footer .footer-developer a:focus-visible {
+    text-decoration-thickness: 2px;
 }

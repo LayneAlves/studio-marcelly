@@ -1,0 +1,82 @@
+DIREITOS AUTORAIS — STUDIO MARCELLY FREITAS
+Data de referência: 07/12/2026.
+
+DECISÃO INFORMADA POR LAYNE
+Licenciar o uso ao Studio, mantendo os direitos sobre o código de sua
+titularidade. LICENCIAMENTO-MINUTA.txt materializa essa escolha como proposta;
+faltam qualificação das partes, condições comerciais, revisão e assinaturas.
+Não foi concedida uma licença pública ao repositório nem feita uma cessão.
+Contratos existentes e a titularidade efetiva precisam ser confirmados.
+
+AUDITORIA DE DEPENDÊNCIAS
+dependencias.json lista todas as entradas diretas e transitivas do lock,
+com versões, licenças declaradas e hashes dos avisos copiados dos pacotes.
+licencas/npm contém os textos originais; manter junto às distribuições do
+projeto e preservar os avisos que já acompanham cada biblioteca.
+Repetir após atualizar dependências: node scripts/auditarLicencas.js
+
+Licenças encontradas: MIT, MIT-0, Apache-2.0, ISC e Unlicense. Não foi
+identificada exigência de publicar todo o código próprio apenas pelo uso
+dos componentes inventariados. Isso não é auditoria de segurança, procedência
+dos pacotes ou certificação jurídica de conformidade.
+Lucide declara ISC e inclui ícones derivados do Feather sob MIT; seu arquivo
+completo foi preservado. EJS e long usam Apache-2.0: preservar a licença,
+avisos aplicáveis e indicar mudanças caso seus arquivos sejam modificados.
+Pacotes MIT/ISC exigem preservar seus avisos nas cópias pertinentes.
+Não foram alteradas as bibliotecas auditadas.
+TanStack, Lucide e React constam no lock mesmo sem importação direta
+identificada na aplicação atual; foram incluídos por conservadorismo.
+
+FONTES E ÍCONES EXTERNOS
+Jost e Playfair Display são carregadas pelo Google Fonts sob SIL OFL 1.1.
+Uso no site comercial é permitido; redistribuição e mudanças nas fontes
+exigem respeitar a OFL e nomes reservados, quando existentes.
+Font Awesome Free 6.5.2 é carregado pelo cdnjs: CSS sob MIT e webfonts sob
+OFL 1.1; SVG/JS de ícones sob CC BY 4.0 se essa forma vier a ser utilizada.
+Preservar comentários e avisos do fornecedor. Marcas representadas pelos
+ícones continuam pertencendo aos respectivos titulares.
+Textos e fontes de consulta estão em licencas/externas e fontes-externas.json.
+Fontes via Google Fonts não têm versão fixada no HTML; este levantamento
+identifica as famílias e a licença consultada, não cada binário servido no futuro.
+
+PRESERVAÇÃO DE AUTORIA
+Executar: node scripts/preservarAutoria.js
+O comando cria um snapshot novo em .autoria-local, ignorado pelo Git, contendo:
+- historico.bundle: referências e histórico Git exportados e verificados;
+- arquivos/: cópias da versão atual, inclusive alterações ainda sem commit;
+- historico.txt, estado-git.txt e manifesto.json com hashes SHA-256.
+Ele não modifica commits, não cria commit e não publica arquivos.
+As cópias das imagens são os arquivos presentes no projeto; não certificam
+que sejam os arquivos originais de câmera ou edição.
+
+Conservar contratos assinados, autorizações e comprovantes em
+.autoria-local/contratos, e originais recebidos em
+.autoria-local/originais-recebidos. Nenhum contrato assinado foi localizado
+nos arquivos pesquisados; essas pastas começam vazias.
+Não publicar essas pastas nem o bundle. O bundle contém o histórico completo
+alcançável, que pode incluir dados antigos; ele não é filtrado de segredos.
+Copiar a pasta privada para armazenamento externo privado com controle de
+acesso. Uma cópia no mesmo computador não protege contra perda do dispositivo.
+
+VERIFICAÇÃO
+git bundle verify CAMINHO/historico.bundle
+Conferir os arquivos com os SHA-256 registrados no manifesto.
+Para restaurar somente o histórico em pasta nova:
+git clone CAMINHO/historico.bundle NOVA_PASTA
+A pasta arquivos preserva também o trabalho ainda não commitado.
+Hashes e datas locais comprovam integridade por comparação, mas não provam
+sozinhos autoria, titularidade ou uma data independente de criação. Registro
+opcional no INPI e assinatura/carimbo de tempo podem complementar as provas.
+
+PENDÊNCIAS
+1. Preencher, revisar e assinar a minuta com o responsável pelo Studio.
+2. Reunir autorizações e arquivos originais de fotos/logo/textos.
+3. Guardar uma cópia privada externa do snapshot e dos contratos.
+4. Renovar inventário e snapshot em cada entrega relevante.
+
+Referências:
+https://www.planalto.gov.br/ccivil_03/leis/l9609.htm
+https://www.gov.br/inpi/pt-br/acesso-a-informacao/perguntas-frequentes/programas-de-computador
+https://fontawesome.com/license/free
+https://github.com/google/fonts/tree/main/ofl/jost
+https://github.com/google/fonts/tree/main/ofl/playfairdisplay

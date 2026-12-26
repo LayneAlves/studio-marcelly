@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "packageLockSha256": "b3e98172225850c42194db6bfd2b71ef0716d530695a3c29f237f3e5dff7f514",
+  "scope": "Pacotes diretos e transitivos do package-lock.json; textos copiados sem alterações dos pacotes instalados. Não é uma auditoria de segurança ou de procedência dos pacotes.",
+  "packages": [
+    {
+      "name": "@tanstack/history",
+      "version": "1.162.5",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/@tanstack__history@1.162.5/LICENSE",
+          "sha256": "a405ee70c632bb938acb7ac5f210e814409b3760ea9d2329d8ed8ffcfd11a0e7"
+        }
+      ]
+    },
+    {
+      "name": "@tanstack/react-router",
+      "version": "1.170.46",
+      "direct": true,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/@tanstack__react-router@1.170.46/LICENSE",
+          "sha256": "a405ee70c632bb938acb7ac5f210e814409b3760ea9d2329d8ed8ffcfd11a0e7"
+        }
+      ]
+    },
+    {
+      "name": "@tanstack/react-store",
+      "version": "0.11.2",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/@tanstack__react-store@0.11.2/LICENSE",
+          "sha256": "cb4a7917af22bd56340e877f10a5c5aa4fded7af2459162630ff7fcb48bb45c7"
+        }
+      ]
+    },
+    {
+      "name": "@tanstack/router-core",
+      "version": "1.171.39",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/@tanstack__router-core@1.171.39/LICENSE",
+          "sha256": "a405ee70c632bb938acb7ac5f210e814409b3760ea9d2329d8ed8ffcfd11a0e7"
+        }
+      ]
+    },
+    {
+      "name": "@tanstack/store",
+      "version": "0.11.2",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/@tanstack__store@0.11.2/LICENSE",
+          "sha256": "cb4a7917af22bd56340e877f10a5c5aa4fded7af2459162630ff7fcb48bb45c7"
+        }
+      ]
+    },
+    {
+      "name": "@types/node",
+      "version": "26.5.0",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/@types__node@26.5.0/LICENSE",
+          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+        }
+      ]
+    },
+    {
+      "name": "aws-ssl-profiles",
+      "version": "1.1.2",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/aws-ssl-profiles@1.1.2/LICENSE",
+          "sha256": "d56e4f9066438d7528cc00ba09ad572d2b1cef71cf1dcc8c5ad9a8a44d74d9d5"
+        }
+      ]
+    },
+    {
+      "name": "cookie-es",
+      "version": "3.1.1",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/cookie-es@3.1.1/LICENSE",
+          "sha256": "f57270b85c3922414c061e36b93f7c74420b8facf5ccf729202d5ff5b7cd7608"
+        }
+      ]
+    },
+    {
+      "name": "ejs",
+      "version": "6.0.1",
+      "direct": true,
+      "licenseDeclared": "Apache-2.0",
+      "notices": [
+        {
+          "file": "licencas/npm/ejs@6.0.1/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "generate-function",
+      "version": "2.3.1",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/generate-function@2.3.1/LICENSE",
+          "sha256": "3fe8d55a98dbf260eace67c00cf9bc53edb46234e840098a0b93df3096b97fb6"
+        }
+      ]
+    },
+    {
+      "name": "iconv-lite",
+      "version": "0.7.3",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/iconv-lite@0.7.3/LICENSE",
+          "sha256": "ac779f7314c74f232ef847ea86e714abe25cf6eeb5cc97b69451b74e2af6492d"
+        }
+      ]
+    },
+    {
+      "name": "is-property",
+      "version": "1.0.2",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/is-property@1.0.2/LICENSE",
+          "sha256": "e67aed7df22dc8031e4fcf5338fe91cb33e3817e5c58a99a2a2802eea9069791"
+        }
+      ]
+    },
+    {
+      "name": "isbot",
+      "version": "5.2.2",
+      "direct": false,
+      "licenseDeclared": "Unlicense",
+      "notices": [
+        {
+          "file": "licencas/npm/isbot@5.2.2/LICENSE",
+          "sha256": "472f8bb212250d2b07f2484f2bee03d65eec36a52902b80244e2e52f1990b090"
+        }
+      ]
+    },
+    {
+      "name": "long",
+      "version": "5.3.2",
+      "direct": false,
+      "licenseDeclared": "Apache-2.0",
+      "notices": [
+        {
+          "file": "licencas/npm/long@5.3.2/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "lru.min",
+      "version": "1.1.5",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/lru.min@1.1.5/LICENSE",
+          "sha256": "50c3eddcd1ce10eed9889d4d592c5d2f32907feb16d9141485299cd710ddb917"
+        }
+      ]
+    },
+    {
+      "name": "lucide-react",
+      "version": "1.41.0",
+      "direct": true,
+      "licenseDeclared": "ISC",
+      "notices": [
+        {
+          "file": "licencas/npm/lucide-react@1.41.0/LICENSE",
+          "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
+        }
+      ]
+    },
+    {
+      "name": "mysql2",
+      "version": "3.24.4",
+      "direct": true,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/mysql2@3.24.4/License",
+          "sha256": "f17f1be30bce27fe6324513a35fa61f6e6766d3028e42e45bdf668a0db7c8d4f"
+        }
+      ]
+    },
+    {
+      "name": "named-placeholders",
+      "version": "1.1.6",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/named-placeholders@1.1.6/LICENSE",
+          "sha256": "d2d9ce3d07931cf6c105b8c70638b768b07d3c21bb682c7ef89ac43caba13043"
+        }
+      ]
+    },
+    {
+      "name": "nodemailer",
+      "version": "10.4.0",
+      "direct": true,
+      "licenseDeclared": "MIT-0",
+      "notices": [
+        {
+          "file": "licencas/npm/nodemailer@10.4.0/LICENSE",
+          "sha256": "4f814dcacd2da618d62829ea1f6238701cf421f18a6b36c91c5d8212245e2c78"
+        }
+      ]
+    },
+    {
+      "name": "react",
+      "version": "19.3.1",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/react@19.3.1/LICENSE",
+          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+        }
+      ]
+    },
+    {
+      "name": "react-dom",
+      "version": "19.3.1",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/react-dom@19.3.1/LICENSE",
+          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+        }
+      ]
+    },
+    {
+      "name": "safer-buffer",
+      "version": "2.1.2",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/safer-buffer@2.1.2/LICENSE",
+          "sha256": "4bc935e71be198c67ddf3c2b5fddb195f6edc182bfc155a96a6db61b44b494b9"
+        }
+      ]
+    },
+    {
+      "name": "scheduler",
+      "version": "0.28.0",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/scheduler@0.28.0/LICENSE",
+          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+        }
+      ]
+    },
+    {
+      "name": "seroval",
+      "version": "1.7.10",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/seroval@1.7.10/LICENSE",
+          "sha256": "2bd8a2c61751fc47dcd214f864b6fcdbcb518995fbf497c81a06c3bfe8d1d9d4"
+        }
+      ]
+    },
+    {
+      "name": "seroval-plugins",
+      "version": "1.7.8",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/seroval-plugins@1.7.8/LICENSE",
+          "sha256": "2bd8a2c61751fc47dcd214f864b6fcdbcb518995fbf497c81a06c3bfe8d1d9d4"
+        }
+      ]
+    },
+    {
+      "name": "sql-escaper",
+      "version": "1.5.1",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/sql-escaper@1.5.1/LICENSE",
+          "sha256": "93277a18ec90d5b72d3bfaaaccc73cec7e735a8a1b154b74e9fec3e529603cbf"
+        }
+      ]
+    },
+    {
+      "name": "undici-types",
+      "version": "8.9.0",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/undici-types@8.9.0/LICENSE",
+          "sha256": "a6db8096b2707bc0102d256917d4d33f298ba36d8c3f25de067a2b5bb379db27"
+        }
+      ]
+    },
+    {
+      "name": "use-sync-external-store",
+      "version": "1.7.0",
+      "direct": false,
+      "licenseDeclared": "MIT",
+      "notices": [
+        {
+          "file": "licencas/npm/use-sync-external-store@1.7.0/LICENSE",
+          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+MINUTA PARA REVISÃO E ASSINATURA — LICENÇA DE USO DE SOFTWARE
+Preparada em 07/12/2026. Não assinada; não substitui contratos anteriores.
+
+1. PARTES
+Licenciante: Layne Alves, nome civil completo [PREENCHER], CPF/CNPJ
+[PREENCHER], endereço [PREENCHER], contato [PREENCHER].
+Licenciada: responsável legal pelo Studio Marcelly Freitas, nome/razão social
+[PREENCHER], CPF/CNPJ [PREENCHER], endereço [PREENCHER], representante e
+contato [PREENCHER].
+
+2. OBJETO E VERSÃO
+Website e sistema de agendamentos Studio Marcelly Freitas, destinado ao
+domínio studiomarcellyfreitas.com.br, cujo código está no repositório
+https://github.com/LayneAlves/studio-marcelly.
+A entrega abrangida deverá ser identificada por commit [PREENCHER] e hash
+SHA-256 do manifesto de entrega [PREENCHER], anexados ao instrumento.
+
+3. TITULARIDADE
+As partes escolhem licenciamento de uso, sem cessão dos direitos patrimoniais
+sobre o código original de titularidade comprovada da Licenciante. Essa
+reserva não alcança código de terceiros, contribuições de outros autores,
+materiais do Studio ou conteúdo cuja titularidade não tenha sido comprovada.
+Antes da assinatura, confirmar a cadeia de titularidade e eventuais vínculos
+de emprego, encomenda e contratos anteriores, especialmente à luz do art. 4º
+da Lei 9.609/1998. Crédito de autoria não resolve sozinho a titularidade.
+
+4. PERMISSÕES PROPOSTAS
+Licença não exclusiva, para uso comercial nas atividades do próprio Studio,
+incluindo instalar, hospedar, executar, produzir backups, testar e adaptar
+o sistema. A Licenciada poderá contratar mantenedores para essas finalidades,
+sob confidencialidade, sem transferir a eles uma licença autônoma de revenda.
+Abrangência territorial proposta: mundial, para acesso pela internet.
+Prazo proposto: indeterminado, a partir da assinatura.
+Qualquer nova unidade, revenda, distribuição do código a terceiros ou
+sublicenciamento comercial deverá ser objeto de autorização escrita.
+Componentes de terceiros permanecem sujeitos às suas próprias licenças;
+este instrumento não limita permissões concedidas por esses titulares.
+
+5. VALORES E CONDIÇÕES — PENDENTES DE ACORDO
+Remuneração pela licença [PREENCHER valor ou gratuidade expressa].
+Forma de pagamento e data de início [PREENCHER].
+Hospedagem, domínio, e-mail e serviços externos: responsabilidade [PREENCHER].
+Manutenção, suporte, atualizações, prazos de atendimento e garantias devem
+ser descritos em anexo [PREENCHER]; não se presumem incluídos pelo rodapé.
+Nenhuma obrigação de pagamento nasce desta minuta não assinada.
+
+6. MARCA, CONTEÚDO E DADOS
+O uso da marca, fotos, textos e demais materiais do Studio depende dos
+direitos e autorizações dos respectivos titulares. A licença de software
+não transfere esses direitos nem autoriza reutilizar dados pessoais.
+O tratamento de dados pessoais deverá ser objeto de condições próprias.
+
+7. CRÉDITO
+Crédito proposto: “Desenvolvido por Layne Alves”, com link
+https://github.com/LayneAlves/studio-marcelly.git.
+O formato, permanência e eventuais mudanças serão acordados entre as partes.
+O aviso de direitos do Studio aplica-se ao conteúdo de sua titularidade;
+não constitui declaração de que todo o software ou biblioteca lhe pertence.
+
+8. ENCERRAMENTO E CONTINUIDADE — PENDENTES DE ACORDO
+Hipóteses de encerramento, prazo para sanar descumprimento, eventual
+rescisão, exportação dos dados, backups e transição para outro mantenedor:
+[PREENCHER DE COMUM ACORDO]. Não há autorização para bloqueio remoto,
+exclusão de dados ou interrupção unilateral inserida nesta minuta.
+
+9. ACEITE
+Revisar os termos, preencher os campos e assinar por ambas as partes.
+Este arquivo não é contrato celebrado, registro no INPI ou cessão de direitos.
+Lei aplicável proposta: brasileira. Foro ou método de resolução de conflitos:
+[PREENCHER DE COMUM ACORDO].
+
+Local e data: [PREENCHER].
+Licenciante — Layne Alves: ______________________________
+Licenciada — responsável pelo Studio: __________________
+Testemunhas, quando adotadas: [PREENCHER].
+
+REFERÊNCIAS
+Lei 9.609/1998, arts. 2º, 4º e 9º:
+https://www.planalto.gov.br/ccivil_03/leis/l9609.htm
+Lei 9.610/1998:
+https://www.planalto.gov.br/ccivil_03/leis/l9610.htm

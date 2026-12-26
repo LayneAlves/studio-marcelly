@@ -41,3 +41,6 @@ Desktop.ini
 chrome-hero-profile-*/
 hero-*-check.png
 hero-*-after.png
+
+# Backups de autoria e documentos privados; nunca publicar no repositório
+.autoria-local/

@@ -1,0 +1,20 @@
+[
+  {
+    "file": "licencas/externas/Jost-OFL.txt",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/jost/OFL.txt",
+    "retrievedAt": "2026-12-07T22:53:08.897Z",
+    "sha256": "1af3438a4d5f0ed2bdbc5751a5a67ebf6d537334161184b7fbb68503ef0ea0c5"
+  },
+  {
+    "file": "licencas/externas/Playfair-Display-OFL.txt",
+    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplay/OFL.txt",
+    "retrievedAt": "2026-12-07T22:53:09.073Z",
+    "sha256": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e"
+  },
+  {
+    "file": "licencas/externas/Font-Awesome-Free-6.5.2-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.5.2/LICENSE.txt",
+    "retrievedAt": "2026-12-07T22:53:09.271Z",
+    "sha256": "9b914eae88817d63b576eab5aafde7068c7a1abae125d7cdfb034f1da43a9afc"
+  }
+]
