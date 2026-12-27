@@ -53,5 +53,23 @@
         if (details) showAppointmentDetails(details.dataset.dashboardAppointmentDetails);
     });
     window.addEventListener('admin:appointments-updated', load);
+    let maintenanceLoading = false;
+    async function loadMaintenanceNotice() {
+        if (maintenanceLoading) return;
+        maintenanceLoading = true;
+        const notice = document.getElementById('dashboardMaintenanceNotice');
+        try {
+            const { counts } = await requestJson(apiBaseUrl + '/maintenances?summary=1');
+            notice.textContent = counts.priority
+                ? counts.priority + ' cliente(s) precisam de contato: ' + counts.overdue + ' atrasadas, ' + counts.today + ' para hoje e ' + counts.upcoming + ' nos proximos 3 dias.'
+                : 'Tudo em dia! Nenhuma cliente precisa de contato nos proximos 3 dias.';
+        } catch (error) { notice.textContent = 'Nao foi possivel consultar os lembretes. Abra a fila de contato para tentar novamente.'; }
+        finally { maintenanceLoading = false; }
+    }
+    window.addEventListener('admin:appointments-updated', loadMaintenanceNotice);
+    window.addEventListener('focus', loadMaintenanceNotice);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) loadMaintenanceNotice(); });
+    setInterval(() => { if (!document.hidden) loadMaintenanceNotice(); }, 60000);
+    loadMaintenanceNotice();
     load();
 })();

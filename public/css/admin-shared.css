@@ -812,6 +812,7 @@
     border: 1px solid rgba(176, 176, 176, .622);
     border-radius: 16px;
     background: #fcfcfc;
+    padding: 18px;
 }
 
 .booking-detail-client-card {
@@ -1131,8 +1132,8 @@
         min-width: 0;
     }
 
-    .appointment-list-card .appointment-card-client > div,
-    .maintenance-list-card .appointment-card-client > div {
+    .appointment-list-card .appointment-card-client>div,
+    .maintenance-list-card .appointment-card-client>div {
         min-width: 0;
     }
 
@@ -1266,8 +1267,12 @@
 
 /* Compact desktop lists; full information remains in the detail dialogs. */
 @media (min-width: 769px) {
+
     .appointment-list-card,
-    .maintenance-list-card { min-width: 0; }
+    .maintenance-list-card {
+        min-width: 0;
+    }
+
     .appointment-list-card .appointment-card-header,
     .maintenance-list-card .appointment-card-header {
         align-items: center;
@@ -1275,21 +1280,30 @@
         min-height: 88px;
         padding: 1rem 1.25rem;
     }
+
     .appointment-list-card .appointment-card-client,
     .maintenance-list-card .appointment-card-client {
         flex: 1 1 auto;
         min-width: 0;
     }
-    .appointment-list-card .appointment-card-client > div,
-    .maintenance-list-card .appointment-card-client > div { min-width: 0; }
+
+    .appointment-list-card .appointment-card-client>div,
+    .maintenance-list-card .appointment-card-client>div {
+        min-width: 0;
+    }
+
     .appointment-list-card .appointment-card-client h3,
     .maintenance-list-card .appointment-card-client h3 {
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
+
     .appointment-list-card .appointment-card-preview,
-    .maintenance-list-card .appointment-card-preview { display: none; }
+    .maintenance-list-card .appointment-card-preview {
+        display: none;
+    }
+
     .appointment-list-card .appointment-card-mobile-eye,
     .maintenance-list-card .appointment-card-mobile-eye {
         display: inline-grid;
@@ -1304,6 +1318,7 @@
         cursor: pointer;
         transition: background var(--transicao), color var(--transicao), border-color var(--transicao), transform var(--transicao);
     }
+
     .appointment-list-card .appointment-card-mobile-eye:hover,
     .appointment-list-card .appointment-card-mobile-eye:focus-visible,
     .maintenance-list-card .appointment-card-mobile-eye:hover,
@@ -1314,5 +1329,9 @@
         background: var(--text);
         transform: translateY(-1px);
     }
-    .client-card .appointment-card-header { min-height: 88px; padding: 1rem 1.25rem; }
+
+    .client-card .appointment-card-header {
+        min-height: 88px;
+        padding: 1rem 1.25rem;
+    }
 }

@@ -1,5 +1,20 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><%- include('../includes/head') %></head>
 <body class="admin-body" data-admin-module="maintenances"><div class="admin-panel"><%- include('../includes/header') %><%- include('../includes/admin-sidebar') %>
-<main class="admin-content is-admin-view"><section class="admin-appointments admin-maintenance" aria-labelledby="maintenancesTitle"><div class="admin-page-heading"><div><p class="admin-eyebrow">Pós-atendimento</p><h1 id="maintenancesTitle">Manutenções</h1><p>Acompanhe os retornos recomendados para cada cliente.</p></div></div><div class="appointment-list-panel"><div class="appointment-cards maintenance-cards" id="maintenanceList"></div><p class="service-empty-state" id="maintenanceEmptyState">Nenhuma manutenção recomendada no momento.</p></div></section></main></div>
-<dialog class="appointment-dialog" id="appointmentDialog"><div class="appointment-dialog-inner"><button class="dialog-close" id="appointmentDialogClose" type="button" aria-label="Fechar">×</button><div id="appointmentDialogContent"></div></div></dialog><%- include('../includes/footer') %><script src="/js/admin-shared.js?v=20261015-menu-close-fix"></script><script src="/js/maintenances.js"></script></body></html>
+<main class="admin-content is-admin-view"><section class="admin-appointments admin-maintenance" aria-labelledby="maintenancesTitle"><div class="admin-page-heading"><div><p class="admin-eyebrow">Pós-atendimento</p><h1 id="maintenancesTitle">Manutenções</h1><p>Acompanhe os retornos recomendados para cada cliente.</p></div></div><div class="maintenance-summary" aria-label="Resumo de manutencoes">
+<button type="button" data-maintenance-filter="overdue"><span>Atrasadas</span><strong id="maintenanceOverdue">-</strong></button>
+<button type="button" data-maintenance-filter="today"><span>Vencem hoje</span><strong id="maintenanceToday">-</strong></button>
+<button type="button" data-maintenance-filter="upcoming"><span>Nos pr&oacute;ximos 3 dias</span><strong id="maintenanceUpcoming">-</strong></button>
+<button type="button" data-maintenance-filter="reminder_sent"><span>Lembretes enviados</span><strong id="maintenanceSent">-</strong></button></div>
+<section class="maintenance-toolbar" aria-label="Organizar lembretes">
+<p id="maintenanceQueueNotice" role="status">Carregando fila de lembretes...</p>
+<div class="maintenance-filters" role="group" aria-label="Filtrar manuten&ccedil;&otilde;es">
+<button class="is-active" aria-pressed="true" type="button" data-maintenance-filter="priority">Precisam de contato</button>
+<button aria-pressed="false" type="button" data-maintenance-filter="later">Mais adiante</button>
+<button aria-pressed="false" type="button" data-maintenance-filter="rescheduled">J&aacute; reagendaram</button>
+<button aria-pressed="false" type="button" data-maintenance-filter="all">Todas</button></div>
+<div class="maintenance-search-row"><label for="maintenanceSearch">Buscar cliente ou servi&ccedil;o<input type="search" id="maintenanceSearch" placeholder="Nome, telefone ou servi&ccedil;o"></label>
+<button class="admin-button" type="button" id="maintenanceRefresh">Atualizar fila</button></div>
+<p class="maintenance-help">Prioridade: atrasadas, hoje e os pr&oacute;ximos 3 dias. Abra o WhatsApp, envie a mensagem e depois confirme o envio. Datas no hor&aacute;rio de S&atilde;o Paulo.</p>
+<p class="appointment-feedback" id="maintenanceFeedback" role="status"></p></section><div class="appointment-list-panel" id="maintenancePanel" aria-busy="true"><div class="appointment-cards maintenance-cards" id="maintenanceList"></div><p class="service-empty-state" id="maintenanceEmptyState">Nenhuma manutenção recomendada no momento.</p></div><div class="maintenance-pagination" aria-label="Paginar fila"><button type="button" id="maintenancePrevious" disabled>Anterior</button><span id="maintenancePage" role="status"></span><button type="button" id="maintenanceNext" disabled>Pr&oacute;xima</button></div></section></main></div>
+<dialog class="appointment-dialog" id="appointmentDialog"><div class="appointment-dialog-inner"><button class="dialog-close" id="appointmentDialogClose" type="button" aria-label="Fechar">×</button><div id="appointmentDialogContent"></div></div></dialog><%- include('../includes/footer') %><script src="/js/admin-shared.js?v=20261015-menu-close-fix"></script><script src="/js/maintenances.js?v=20261226-reminder-queue"></script></body></html>

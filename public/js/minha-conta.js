@@ -42,7 +42,7 @@ async function showSection(section) {
     if (section === 'logout') {
         try {
             await request('/logout', { method: 'POST' });
-            window.location.href = '/index.html#agendamento';
+            window.location.href = '/index.html#home';
         } catch (error) {
             emptyState(escapeHtml(error.message));
         }
@@ -110,14 +110,72 @@ async function renderPersonal() {
 
 function openReschedule(id, appointment) {
     dialogContent.innerHTML = `<h2>Remarcar</h2><form class="account-form" id="rescheduleForm">
-        <label>Nova data<input id="newDate" type="date" min="${today()}" required></label>
+        <label>Nova data
+            <div class="account-date-picker" id="rescheduleDatePicker">
+                <input id="newDate" type="date" min="${today()}" required aria-label="Nova data" tabindex="-1">
+                <button class="account-date-toggle" id="rescheduleDateToggle" type="button" aria-expanded="false" aria-controls="rescheduleCalendar"><span id="rescheduleDateLabel">Selecione uma data</span><i class="fa-regular fa-calendar" aria-hidden="true"></i></button>
+                <div class="account-date-calendar" id="rescheduleCalendar" hidden></div>
+            </div>
+        </label>
         <label>Novo horário<select id="newTime" required disabled><option value="">Escolha uma data primeiro</option></select></label>
         <button class="account-button" type="submit"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Salvar alteração</button><p class="account-feedback" id="rescheduleFeedback"></p>
     </form>`;
     const dateInput = document.getElementById('newDate');
+    const dateToggle = document.getElementById('rescheduleDateToggle');
+    const dateLabel = document.getElementById('rescheduleDateLabel');
+    const calendar = document.getElementById('rescheduleCalendar');
     const timeInput = document.getElementById('newTime');
     const result = document.getElementById('rescheduleFeedback');
     dateInput.value = appointment.date >= today() ? appointment.date : '';
+    let visibleMonth = dateInput.value ? new Date(`${dateInput.value}T12:00:00`) : new Date();
+
+    function dateKeyLocal(value) {
+        return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+    }
+
+    function updateDateLabel() {
+        dateLabel.textContent = dateInput.value
+            ? new Date(`${dateInput.value}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
+            : 'Selecione uma data';
+    }
+
+    function renderDateCalendar() {
+        const firstDay = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1);
+        const offset = (firstDay.getDay() + 6) % 7;
+        const daysInMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 0).getDate();
+        const todayKey = today();
+        const monthLabel = visibleMonth.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+        const headings = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab', 'Dom'];
+        calendar.innerHTML = `<div class="account-date-calendar-heading">
+            <button type="button" data-month-step="-1" aria-label="Mês anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+            <strong>${monthLabel}</strong><button type="button" data-month-step="1" aria-label="Proximo mes"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+        </div><div class="account-date-weekdays">${headings.map((day) => `<span>${day}</span>`).join('')}</div>
+        <div class="account-date-days">${Array.from({ length: offset }, () => '<span class="account-date-empty"></span>').join('')}${Array.from({ length: daysInMonth }, (_, index) => {
+            const value = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), index + 1);
+            const key = dateKeyLocal(value);
+            return `<button type="button" class="account-date-day${key === dateInput.value ? ' is-selected' : ''}" data-date="${key}" ${key < todayKey ? 'disabled' : ''}>${index + 1}</button>`;
+        }).join('')}</div>`;
+        calendar.querySelector('[data-month-step="-1"]').disabled = dateKeyLocal(firstDay) <= `${todayKey.slice(0, 7)}-01`;
+        calendar.querySelectorAll('[data-month-step]').forEach((button) => button.addEventListener('click', () => {
+            visibleMonth.setMonth(visibleMonth.getMonth() + Number(button.dataset.monthStep));
+            renderDateCalendar();
+        }));
+        calendar.querySelectorAll('[data-date]').forEach((button) => button.addEventListener('click', () => {
+            dateInput.value = button.dataset.date;
+            updateDateLabel();
+            calendar.hidden = true;
+            dateToggle.setAttribute('aria-expanded', 'false');
+            dateInput.dispatchEvent(new Event('change', { bubbles: true }));
+            renderDateCalendar();
+        }));
+    }
+
+    updateDateLabel();
+    renderDateCalendar();
+    dateToggle.addEventListener('click', () => {
+        calendar.hidden = !calendar.hidden;
+        dateToggle.setAttribute('aria-expanded', String(!calendar.hidden));
+    });
 
     async function loadSlots() {
         timeInput.disabled = true;

@@ -225,16 +225,150 @@
 }
 
 .account-dialog {
-    width: min(480px, calc(100vw - 2rem));
+    position: fixed;
+    inset: 0;
+    width: min(520px, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    overflow: clip;
+    box-sizing: border-box;
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     background: var(--surface);
     color: var(--text);
-    padding: 2rem
+    padding: clamp(1rem, 3vh, 2rem);
+}
+
+/* aberto: entra no fluxo do modal, sem ser cortado */
+.account-dialog .booking-service-dropdown.is-open .booking-service-dropdown-menu {
+    position: static;
+    margin-top: .45rem;
+    max-height: 9rem;
 }
 
 .account-dialog::backdrop {
     background: rgba(0, 0, 0, .5)
+}
+
+.account-date-picker {
+    position: relative;
+}
+
+.account-date-picker input[type="date"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.account-date-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: .65rem .8rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    background: var(--surface);
+    font: 400 .9rem 'Jost', sans-serif;
+    text-align: left;
+    cursor: pointer;
+}
+
+.account-date-toggle:focus-visible,
+.account-date-picker:has(.account-date-calendar:not([hidden])) .account-date-toggle {
+    outline: 2px solid var(--text-soft);
+    outline-offset: 2px;
+}
+
+.account-date-calendar {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + .45rem);
+    right: 0;
+    left: 0;
+    padding: .7rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .18);
+}
+
+.account-date-calendar[hidden] {
+    display: none;
+}
+
+@media (min-height: 781px) {
+    .account-date-calendar:not([hidden]) {
+        position: static;
+        margin-top: .45rem;
+    }
+}
+
+@media (max-height: 780px) {
+    .account-date-calendar:not([hidden]) {
+        position: fixed;
+        top: 50%;
+        right: auto;
+        left: 50%;
+        width: min(320px, calc(100vw - 2.5rem));
+        transform: translate(-50%, -50%);
+    }
+}
+
+.account-date-calendar-heading,
+.account-date-weekdays,
+.account-date-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: .2rem;
+}
+
+.account-date-calendar-heading {
+    grid-template-columns: 2rem 1fr 2rem;
+    align-items: center;
+    margin-bottom: .55rem;
+    text-align: center;
+}
+
+.account-date-calendar-heading strong {
+    text-transform: capitalize;
+    font-size: .86rem;
+}
+
+.account-date-calendar-heading button,
+.account-date-day {
+    min-width: 0;
+    min-height: clamp(1.75rem, 4.5vh, 2.4rem);
+    border: 0;
+    border-radius: 50%;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+}
+
+.account-date-calendar-heading button:disabled,
+.account-date-day:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+.account-date-weekdays {
+    margin-bottom: .2rem;
+    color: var(--text-soft);
+    text-align: center;
+    font-size: .68rem;
+}
+
+.account-date-day:hover:not(:disabled),
+.account-date-day.is-selected {
+    color: var(--surface);
+    background: var(--text);
 }
 
 .account-close {

@@ -1,4 +1,55 @@
 /* Manutenções: status, edição de data prevista e lembrete. */
+.maintenance-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .75rem;
+    margin-bottom: 1rem;
+}
+.maintenance-summary button,
+.maintenance-toolbar {
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+}
+.maintenance-summary button { text-align: left; cursor: pointer; font: inherit; }
+.maintenance-summary button span { display: block; color: var(--text-soft); font-size: .8rem; }
+.maintenance-summary button strong { display: block; margin-top: .4rem; font-size: 1.7rem; }
+.maintenance-summary button.is-active,
+.maintenance-summary button:focus-visible { border-color: var(--text); box-shadow: 0 0 0 2px var(--ring); }
+.maintenance-toolbar { margin-bottom: 1rem; }
+.maintenance-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.maintenance-filters button,
+.maintenance-pagination button,
+.maintenance-contact-link,
+.maintenance-confirm {
+    padding: .65rem .85rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    color: var(--text);
+    font: 500 .8rem 'Jost', sans-serif;
+    cursor: pointer;
+}
+.maintenance-filters button.is-active { background: var(--ink); color: var(--on-ink); }
+.maintenance-search-row { display: flex; align-items: end; gap: .75rem; flex-wrap: wrap; }
+.maintenance-search-row label { flex: 1; min-width: min(100%, 220px); color: var(--text-soft); font-size: .8rem; }
+.maintenance-search-row input { display: block; width: 100%; min-height: 44px; margin-top: .3rem; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--text); background: var(--bg); font: inherit; }
+.maintenance-help { margin-top: .8rem; color: var(--text-soft); font-size: .8rem; line-height: 1.5; }
+.maintenance-queue-card .appointment-card-header { flex-wrap: wrap; }
+.maintenance-queue-card .appointment-card-client { flex: 1; }
+.maintenance-queue-card .appointment-card-client .maintenance-due { white-space: normal; color: var(--text); }
+.maintenance-queue-overdue { border-left: 4px solid #a14747; }
+.maintenance-queue-today { border-left: 4px solid #a47a28; }
+.maintenance-queue-actions { display: flex; flex-wrap: wrap; gap: .6rem; padding: 0 1rem 1rem; }
+.maintenance-contact-link { display: inline-flex; align-items: center; gap: .4rem; }
+.maintenance-confirm { background: var(--ink); color: var(--on-ink); }
+.maintenance-confirm:disabled,
+.maintenance-pagination button:disabled { opacity: .5; cursor: not-allowed; }
+.maintenance-pagination { display: flex; align-items: center; justify-content: center; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; font-size: .8rem; color: var(--text-soft); }
+.maintenance-reminder-action { gap: .6rem; }
+.maintenance-status-completed { border-color: #abd6bc; color: #277343; background: #e8f6ec; }
 .maintenance-status-awaiting {
     border-color: #ead590;
     color: #816312;
@@ -117,6 +168,8 @@
 }
 
 @media (max-width: 560px) {
+    .maintenance-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .maintenance-queue-card .appointment-card-status { display: flex; }
     .maintenance-table .status-badge {
         opacity: 1 !important;
     }

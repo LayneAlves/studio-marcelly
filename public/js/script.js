@@ -160,6 +160,7 @@ async function loadPublicBusinessHours() {
 async function appointmentRequest(path = '', options = {}) {
     const response = await fetch(`${APPOINTMENTS_API_URL}${path}`, {
         headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
         ...options,
     });
     const data = await response.json().catch(() => ({}));
@@ -357,7 +358,11 @@ async function renderSlots() {
         if (requestVersion !== slotsRequestVersion) return;
 
         slotsLabel.textContent = 'Horários disponíveis';
-        if (!availability.slots.length) {
+        const now = new Date();
+        const todayKey = dateKey(now);
+        const slots = availability.slots.filter((time) =>
+            dateKey(selectedDate) > todayKey || (dateKey(selectedDate) === todayKey && time > `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`));
+        if (!slots.length) {
             const empty = document.createElement('p');
             empty.className = 'slots-empty';
             empty.textContent = 'Não há horários disponíveis nesta data para este serviço.';
@@ -365,7 +370,7 @@ async function renderSlots() {
             return;
         }
 
-        availability.slots.forEach((time) => {
+        slots.forEach((time) => {
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'slot-btn';
@@ -382,6 +387,13 @@ async function renderSlots() {
         slotsLabel.textContent = error.message;
     }
 }
+
+setInterval(() => {
+    if (selectedDate && !document.hidden && dateKey(selectedDate) <= dateKey(new Date())) renderSlots();
+}, 60000);
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && selectedDate) renderSlots();
+});
 
 if (bookingForm && calDaysEl && calMonthLabel && slotsGrid && slotsLabel && serviceSelect) {
     document.getElementById('prevMonth').addEventListener('click', () => {
@@ -456,10 +468,14 @@ async function finishBooking() {
         const bookingDate = selectedDate.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
         const deposit = appointment.deposit === null ? '' : `\nValor do sinal: ${formatCurrency(appointment.deposit)}.`;
         const message = `Olá ${sharedHeader.dataset.accountName}, tudo bem?\n\nSeu agendamento para ${appointment.service_name} foi registrado para ${bookingDate}, às ${appointment.start_time}.\nValor do serviço: ${formatCurrency(appointment.price)}.${deposit}\n\nVamos confirmar os próximos passos por aqui.`;
-        formMsg.textContent = 'Agendamento realizado com sucesso!';
-        document.getElementById('obs').value = '';
+        bookingForm.reset();
+        selectedService = null;
+        selectedDate = null;
         selectedTime = null;
+        serviceSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        renderCalendar();
         renderSlots();
+        formMsg.textContent = 'Agendamento realizado com sucesso!';
     } catch (error) {
         if (error.status === 401) {
             sharedHeader.dataset.accountName = '';

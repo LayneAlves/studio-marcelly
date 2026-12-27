@@ -361,12 +361,17 @@ nav {
     margin: auto;
     box-sizing: border-box;
     overflow: auto;
+    scrollbar-width: none;
     padding: clamp(1.5rem, 5vw, 2.25rem);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     background: var(--surface);
     color: var(--text);
     box-shadow: var(--sombra);
+}
+
+.booking-auth-dialog::-webkit-scrollbar {
+    display: none;
 }
 
 .booking-auth-dialog::backdrop {
@@ -2068,7 +2073,6 @@ footer span {
 }
 
 /* Responsivo */
-/* ===== ≤900px ===== */
 @media (max-width: 900px) {
     .retangulo {
         width: 120px;
@@ -2338,14 +2342,6 @@ footer span {
     }
 }
 
-/* 471–767px */
-/* @media (min-width: 302px) and (max-width: 767px) {
-    .retangulo-watermark {
-        right: clamp(50px, 12.8vw, 98px);
-        margin-top: 10px;
-    }
-
-} */
 
 @media (max-width: 626px) {
     .hero-content .hero-copy>p {
@@ -2622,6 +2618,22 @@ footer span {
         grid-column: 1 / -1;
         text-align: left;
     }
+
+    /* Formulário de agendamento */
+    #bookingForm {
+        padding-inline: 1.10rem;
+    }
+
+    #bookingForm>#calendarCard {
+        min-height: 0;
+        margin-bottom: 2rem;
+        padding: 1rem 0.5rem;
+    }
+
+    #calendarCard .cal-days>.cal-day {
+        aspect-ratio: auto;
+        height: 3rem;
+    }
 }
 
 /* Navegação inferior do site público: ocupa uma área própria no mobile. */
@@ -2841,4 +2853,158 @@ footer .footer-developer a {
 footer .footer-developer a:hover,
 footer .footer-developer a:focus-visible {
     text-decoration-thickness: 2px;
+}
+
+/* Agendamento compacto em todas as telas. */
+.booking {
+    padding: 4rem 0;
+}
+
+.booking .section-head {
+    margin-bottom: 1.8rem;
+}
+
+.booking-form {
+    padding: 3.5rem;
+}
+
+.booking-form>.calendar-card {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: start;
+    margin: 0;
+    min-height: clamp(26rem, 65vh, 28.8125rem);
+}
+
+.booking-form>.calendar-card>.time-slots {
+    margin-top: auto;
+    text-align: center;
+}
+
+/* tira a margem sobrando quando ainda não há horários */
+.booking-form .time-slots h5:has(+ .slots-grid:empty) {
+    margin-bottom: 0;
+}
+
+.booking-form .form-group {
+    margin-bottom: 0.8rem;
+}
+
+.booking-form .form-group label {
+    margin-bottom: 0.3rem;
+}
+
+.booking-form .form-group input {
+    padding: 0.65rem 0.85rem;
+}
+
+.booking-form textarea {
+    padding: 0.65rem 0.85rem;
+    resize: none;
+    height: 4.5rem;
+}
+
+.booking-form>h4 {
+    font-size: 1.2rem;
+    margin-bottom: 0.2rem;
+}
+
+.booking-form>.booking-description {
+    margin-bottom: 0.8rem;
+}
+
+.booking-form>.form-msg {
+    margin: 0.4rem 0 0;
+}
+
+.booking-form>.form-note {
+    margin: 0.2rem 0 0;
+}
+
+.booking-form .calendar-head {
+    margin-bottom: 0.7rem;
+}
+
+.booking-form .cal-weekdays span {
+    padding-bottom: 0.2rem;
+}
+
+.booking-form .cal-day {
+    aspect-ratio: auto;
+    height: clamp(1.8rem, 4.2vh, 2.1rem);
+}
+
+.booking-form .calendar-legend {
+    margin-top: 0.8rem;
+    justify-content: center;
+}
+
+.booking-form .time-slots {
+    margin-top: 0.9rem;
+}
+
+.booking-form .time-slots h5 {
+    margin-bottom: 0.5rem;
+}
+
+.booking-form .slots-grid {
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 0.4rem;
+}
+
+.booking-form .slot-btn {
+    padding: 0.4rem 0.3rem;
+}
+
+/* Duas colunas apenas quando há largura para elas. */
+@media (min-width: 769px) {
+    .booking-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: repeat(7, auto) 1fr;
+        column-gap: 1.5rem;
+        align-content: start;
+        max-width: none;
+    }
+
+    .booking-form>* {
+        grid-column: 2;
+        min-width: 0;
+    }
+
+    .booking-form>.calendar-card {
+        grid-column: 1;
+        grid-row: 1 / -1;
+        align-self: start;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        min-height: clamp(26rem, 65vh, 28.8125rem);
+    }
+
+    .booking-form>.calendar-card>.time-slots {
+        margin-top: auto;
+    }
+
+    .booking-form .time-slots h5:has(+ .slots-grid:empty) {
+        margin-bottom: -28px;
+    }
+
+    .booking-form .cal-days {
+        flex: 1;
+        grid-auto-rows: 1fr;
+    }
+
+    .booking-form .cal-days>.cal-day {
+        height: auto;
+        min-height: 1.8rem;
+        font-size: 0.95rem;
+    }
+
+    .booking-form>.calendar-card>.time-slots {
+        padding-top: 0.9rem;
+    }
+
 }

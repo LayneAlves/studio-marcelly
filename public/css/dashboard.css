@@ -274,3 +274,5 @@
         border-left: 0;
     }
 }
+.dashboard-maintenance-alert { padding: 1.15rem; margin-bottom: 1rem; }
+.dashboard-maintenance-alert p { line-height: 1.5; }

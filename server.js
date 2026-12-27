@@ -7,6 +7,7 @@ const path = require('node:path');
 const mysql = require('mysql2/promise');
 const nodemailer = require('nodemailer');
 const ejs = require('ejs');
+const { buildMaintenanceQueue } = require('./lib/maintenanceQueue');
 
 try {
     for (const line of fs.readFileSync(path.join(__dirname, '.env'), 'utf8').split(/\r?\n/)) {
@@ -75,19 +76,19 @@ const viewOptions = {
         layout: 'public',
         pageStyles: ['css/curso.css?v=20261108-inscricao-photo-fade'],
     },
-    'minha-conta': { title: 'Minha Conta | Studio Marcelly Freitas', description: '', layout: 'public', pageStyles: ['css/minha-conta.css'] },
+    'minha-conta': { title: 'Minha Conta | Studio Marcelly Freitas', description: '', layout: 'public', pageStyles: ['css/minha-conta.css?v=reschedule-calendar-fit-20261226'] },
     dashboard: {
         title: 'Painel Administrativo | Studio Marcelly Freitas',
         description: 'Painel administrativo do Studio Marcelly Freitas.',
         layout: 'admin',
         adminPage: 'dashboard',
-        pageStyles: ['css/admin-shared.css?v=20261108-desktop-lists', 'css/dashboard.css?v=20260926-module-split'],
+        pageStyles: ['css/admin-shared.css?v=20261108-desktop-lists', 'css/dashboard.css?v=20261226-maintenance-alert'],
     },
     agendamentos: { title: 'Agendamentos | Studio Marcelly Freitas', description: '', layout: 'admin', adminPage: 'appointments', pageStyles: ['css/admin-shared.css?v=20261108-desktop-lists', 'css/appointments.css?v=20260926-module-split'] },
     servicos: { title: 'Serviços | Studio Marcelly Freitas', description: '', layout: 'admin', adminPage: 'services', pageStyles: ['css/admin-shared.css?v=20261108-desktop-lists', 'css/services.css?v=20261108-desktop-lists'] },
     'configuracoes-agenda': { title: 'Configurações da Agenda | Studio Marcelly Freitas', description: '', layout: 'admin', adminPage: 'schedule-settings', pageStyles: ['css/admin-shared.css?v=20261108-desktop-lists', 'css/schedule-settings.css?v=20260926-module-split'] },
     faturamento: { title: 'Faturamento | Studio Marcelly Freitas', description: '', layout: 'admin', adminPage: 'billing', pageStyles: ['css/admin-shared.css?v=20261108-desktop-lists', 'css/billing.css?v=20260926-module-split'] },
-    manutencoes: { title: 'Manutenções | Studio Marcelly Freitas', description: '', layout: 'admin', adminPage: 'maintenances', pageStyles: ['css/admin-shared.css?v=20261108-desktop-lists', 'css/maintenances.css?v=20260926-module-split'] },
+    manutencoes: { title: 'Manutenções | Studio Marcelly Freitas', description: '', layout: 'admin', adminPage: 'maintenances', pageStyles: ['css/admin-shared.css?v=20261108-desktop-lists', 'css/maintenances.css?v=20261226-reminder-queue'] },
     relatorios: { title: 'Relatórios | Studio Marcelly Freitas', description: '', layout: 'admin', adminPage: 'reports', pageStyles: ['css/admin-shared.css?v=20261108-desktop-lists', 'css/reports.css?v=20260926-module-split'] },
     administradores: {
         title: 'Administradores | Studio Marcelly Freitas',
@@ -152,6 +153,7 @@ async function serveAsset(response, requestPath) {
 function send(response, status, data, headers = {}) {
     response.writeHead(status, {
         'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Headers': 'Content-Type, Authorization',
         'Access-Control-Allow-Methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
@@ -275,6 +277,15 @@ function date(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(new Date(`${value}T12:00:00`).valueOf())) fail(422, 'Data inválida.');
     return value;
 }
+function studioClock() {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Sao_Paulo',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).formatToParts(new Date());
+    const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+    return { date: `${values.year}-${values.month}-${values.day}`, minutes: Number(values.hour) * 60 + Number(values.minute) };
+}
 function overlap(start, end, periods) {
     return periods.some((item) => start < minutes(item.end_time.slice(0, 5)) && end > minutes(item.start_time.slice(0, 5)));
 }
@@ -374,6 +385,8 @@ async function periods(connection, bookingDate, excludeId = 0, lock = false) {
     return [...appointments, ...blocks];
 }
 async function availableSlots(connection, bookingDate, durationMinutes, excludeId = 0) {
+    const now = studioClock();
+    if (bookingDate < now.date) return [];
     const dayOfWeek = new Date(`${bookingDate}T12:00:00`).getDay();
     const hours = await businessHours(connection, dayOfWeek);
     if (!hours.is_active) return [];
@@ -381,10 +394,13 @@ async function availableSlots(connection, bookingDate, durationMinutes, excludeI
     const used = await periods(connection, bookingDate, excludeId);
     const slots = [];
     for (let start = Number(hours.opening_minutes); start + durationMinutes <= Number(hours.closing_minutes); start += 30)
-        if (!overlap(start, start + durationMinutes, used)) slots.push(time(start));
+        if (!(bookingDate === now.date && start <= now.minutes) && !overlap(start, start + durationMinutes, used)) slots.push(time(start));
     return slots;
 }
 async function validateSlot(connection, bookingDate, start, durationMinutes, excludeId = 0, override = false, lock = false) {
+    const now = studioClock();
+    if (bookingDate < now.date || (bookingDate === now.date && start <= now.minutes))
+        fail(422, 'Escolha um horÃ¡rio futuro.');
     const day = new Date(`${bookingDate}T12:00:00`).getDay();
     const hours = await businessHours(connection, day);
     const end = start + durationMinutes;
@@ -660,8 +676,17 @@ const maintenanceSelect = `
         CASE
             WHEN m.status='cancelled' THEN 'cancelled'
             WHEN EXISTS (
+                SELECT 1 FROM appointments returned_appointment
+                WHERE returned_appointment.client_id=m.client_id
+                    AND returned_appointment.service_id=m.service_id
+                    AND returned_appointment.status='completed'
+                    AND (returned_appointment.booking_date>m.last_appointment_date
+                        OR (returned_appointment.booking_date=m.last_appointment_date AND returned_appointment.id>m.completed_appointment_id))
+            ) THEN 'completed'
+            WHEN EXISTS (
                 SELECT 1 FROM appointments future_appointment
                 WHERE future_appointment.client_id=m.client_id
+                    AND future_appointment.service_id=m.service_id
                     AND future_appointment.id<>m.completed_appointment_id
                     AND (future_appointment.booking_date>CURDATE() OR (future_appointment.booking_date=CURDATE() AND future_appointment.start_time>=CURTIME()))
                     AND future_appointment.status NOT IN ('cancelled','completed','no_show')
@@ -859,7 +884,7 @@ async function handler(request, response) {
         if (request.method === 'POST') {
             const data = await body(request);
             const blockDate = date(data.block_date);
-            if (blockDate < new Date().toISOString().slice(0, 10)) fail(422, 'Escolha uma data atual ou futura para o bloqueio.');
+            if (blockDate < studioClock().date) fail(422, 'Escolha uma data atual ou futura para o bloqueio.');
             const start = minutes(String(data.start_time || ''));
             const end = minutes(String(data.end_time || ''));
             const reason = String(data.reason || '').trim();
@@ -1062,7 +1087,7 @@ async function handler(request, response) {
         const client = await authenticatedClient(request);
         const appointmentId = Number(query.get('appointment_id'));
         const bookingDate = date(query.get('date'));
-        if (bookingDate < new Date().toISOString().slice(0, 10)) fail(422, 'Escolha uma data futura.');
+        if (bookingDate < studioClock().date) fail(422, 'Escolha uma data futura.');
         const [appointments] = await pool.execute('SELECT id,service_id FROM appointments WHERE id=? AND client_id=?', [
             appointmentId,
             client.id,
@@ -1080,7 +1105,7 @@ async function handler(request, response) {
             await connection.beginTransaction();
             const selected = await service(connection, data.service_id, true);
             const bookingDate = date(data.date);
-            if (bookingDate < new Date().toISOString().slice(0, 10)) fail(422, 'Escolha uma data futura.');
+            if (bookingDate < studioClock().date) fail(422, 'Escolha uma data futura.');
             const start = minutes(data.start_time);
             const end = await validateSlot(connection, bookingDate, start, selected.minutes, 0, false, true);
             const [result] = await connection.execute(
@@ -1116,17 +1141,24 @@ async function handler(request, response) {
     if (path === '/api/account/appointments' && request.method === 'GET') {
         const client = await authenticatedClient(request);
         const scope = query.get('scope') || 'upcoming';
-        const today = new Date().toISOString().slice(0, 10);
+        const today = studioClock().date;
         let condition = "booking_date>=? AND status NOT IN ('cancelled','completed','no_show')",
             params = [client.id, today];
         if (scope === 'history') {
-            condition = "(booking_date<? OR status IN ('completed','cancelled','no_show'))";
+            condition = '1=1';
+            params = [client.id];
+        }
+        if (scope === 'manage') {
+            condition = "booking_date>=? AND status NOT IN ('cancelled','completed','no_show')";
             params = [client.id, today];
         }
-        if (scope === 'manage') condition = "booking_date>=? AND status NOT IN ('cancelled','completed','no_show')";
+        const ownerCondition = scope === 'history'
+            ? "(a.client_id=? OR (legacy.password_hash IS NULL AND REPLACE(REPLACE(REPLACE(REPLACE(legacy.phone,' ',''),'-',''),'(',''),')','')=?) OR (a.client_id IS NULL AND REPLACE(REPLACE(REPLACE(REPLACE(a.client_phone,' ',''),'-',''),'(',''),')','')=?))"
+            : 'a.client_id=?';
+        const ownerParams = scope === 'history' ? [client.id, phoneKey(client.phone), phoneKey(client.phone)] : [client.id];
         const [rows] = await pool.execute(
-            `SELECT id,service_name,DATE_FORMAT(booking_date,'%Y-%m-%d') AS date,TIME_FORMAT(start_time,'%H:%i') AS start_time,TIME_FORMAT(end_time,'%H:%i') AS end_time,duration_minutes,service_price AS price,deposit_amount AS deposit,status FROM appointments WHERE client_id=? AND ${condition} ORDER BY booking_date,start_time`,
-            params,
+            `SELECT a.id,a.service_name,DATE_FORMAT(a.booking_date,'%Y-%m-%d') AS date,TIME_FORMAT(a.start_time,'%H:%i') AS start_time,TIME_FORMAT(a.end_time,'%H:%i') AS end_time,a.duration_minutes,a.service_price AS price,a.deposit_amount AS deposit,a.status FROM appointments a LEFT JOIN clients legacy ON legacy.id=a.client_id WHERE ${ownerCondition} AND ${condition.replaceAll('booking_date', 'a.booking_date').replaceAll('status', 'a.status')} ORDER BY a.booking_date ${scope === 'history' ? 'DESC' : 'ASC'},a.start_time`,
+            [...ownerParams, ...params.slice(1)],
         );
         return send(response, 200, rows.map(format));
     }
@@ -1147,7 +1179,7 @@ async function handler(request, response) {
                 await connection.beginTransaction();
                 const selected = await service(connection, rows[0].service_id, true);
                 const bookingDate = date(data.date);
-                if (bookingDate < new Date().toISOString().slice(0, 10)) fail(422, 'Escolha uma data futura.');
+                if (bookingDate < studioClock().date) fail(422, 'Escolha uma data futura.');
                 const start = minutes(data.start_time);
                 const end = await validateSlot(connection, bookingDate, start, selected.minutes, id, false, true);
                 await connection.execute('UPDATE appointments SET booking_date=?,start_time=?,end_time=? WHERE id=?', [
@@ -1294,14 +1326,20 @@ async function handler(request, response) {
         if (request.method === 'GET' && query.has('id')) return send(response, 200, await maintenanceRecord(pool, id));
         if (request.method === 'GET') {
             const [rows] = await pool.query(`${maintenanceSelect} ORDER BY m.maintenance_date ASC, m.created_at DESC`);
-            return send(response, 200, rows.map(formatMaintenance));
+            const records = rows.map(formatMaintenance);
+            if (query.has('queue') || query.has('summary')) {
+                const queue = buildMaintenanceQueue(records);
+                if (query.has('summary')) delete queue.records;
+                return send(response, 200, queue);
+            }
+            return send(response, 200, records);
         }
         if (request.method === 'PATCH') {
             if (!Number.isInteger(id) || id < 1) fail(422, 'Manutenção inválida.');
             const data = await body(request);
             const current = await maintenanceRecord(pool, id);
             if (data.action === 'reminder_sent') {
-                if (current.stored_status === 'cancelled') fail(422, 'Esta manutenção está cancelada.');
+                if (['cancelled', 'rescheduled', 'completed'].includes(current.status)) fail(422, 'Esta manutenção já foi encerrada ou reagendada.');
                 await pool.execute("UPDATE maintenance_records SET status='reminder_sent',reminder_sent_at=NOW() WHERE id=?", [id]);
                 return send(response, 200, await maintenanceRecord(pool, id));
             }
@@ -1348,7 +1386,7 @@ async function handler(request, response) {
             client.next_appointment =
                 client.appointments.find(
                     (item) =>
-                        item.date >= new Date().toISOString().slice(0, 10) && !['cancelled', 'completed', 'no_show'].includes(item.status),
+                        item.date >= studioClock().date && !['cancelled', 'completed', 'no_show'].includes(item.status),
                 ) || null;
             client.cancellations = client.appointments.filter((item) => item.status === 'cancelled').length;
             client.no_shows = client.appointments.filter((item) => item.status === 'no_show').length;
@@ -1402,7 +1440,7 @@ async function handler(request, response) {
     if (request.method === 'GET') {
         const where = [];
         const params = [];
-        const today = new Date().toISOString().slice(0, 10);
+        const today = studioClock().date;
         if (query.get('date')) {
             where.push('a.booking_date=?');
             params.push(query.get('date'));
@@ -1459,12 +1497,14 @@ async function handler(request, response) {
                 if (!client) fail(422, 'Cliente não encontrada.');
             } else {
                 if (!data.client_name?.trim() || !data.phone?.trim()) fail(422, 'Selecione uma cliente ou informe nome e telefone.');
-                const [result] = await connection.execute("INSERT INTO clients (name,phone,email,role,is_owner) VALUES (?,?,?, 'user', 0)", [
-                    data.client_name.trim(),
-                    data.phone.trim(),
-                    data.email?.trim() || null,
-                ]);
-                client = { id: result.insertId, name: data.client_name.trim(), phone: data.phone.trim() };
+                const [matches] = await connection.execute("SELECT id,name,phone FROM clients WHERE REPLACE(REPLACE(REPLACE(REPLACE(phone,' ',''),'-',''),'(',''),')','')=? ORDER BY (password_hash IS NOT NULL) DESC,id LIMIT 1", [phoneKey(data.phone)]);
+                if (matches[0]) client = matches[0];
+                else {
+                    const [result] = await connection.execute("INSERT INTO clients (name,phone,email,role,is_owner) VALUES (?,?,?, 'user', 0)", [
+                        data.client_name.trim(), data.phone.trim(), data.email?.trim() || null,
+                    ]);
+                    client = { id: result.insertId, name: data.client_name.trim(), phone: data.phone.trim() };
+                }
             }
             const selectedService = await service(connection, data.service_id, true);
             const bookingDate = date(data.date);
